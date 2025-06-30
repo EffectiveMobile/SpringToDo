@@ -1,0 +1,1 @@
+TRUNCATE TABLE users, todos, tags, todo_tags RESTART IDENTITY CASCADE;
