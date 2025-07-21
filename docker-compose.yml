@@ -1,5 +1,5 @@
 services:
-  postgres:  # Имя сервиса должно совпадать с hostname в Spring
+  postgres:  
     image: postgres:16
     container_name: todo-postgres
     restart: always
@@ -12,8 +12,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - backend  # Добавляем в сеть
-    healthcheck:  # Добавляем healthcheck
+      - backend  
+    healthcheck:  
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
@@ -26,8 +26,8 @@ services:
       - "6379:6379"
     restart: always
     networks:
-      - backend  # Добавляем в сеть
-    healthcheck:  # Опционально для Redis
+      - backend  
+    healthcheck: 
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
@@ -42,11 +42,11 @@ services:
       - "8080:8080"
     depends_on:
       postgres:
-        condition: service_healthy  # Ждем готовности БД
+        condition: service_healthy  
       redis:
         condition: service_started
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/todo_db  # Используем имя сервиса
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/todo_db  
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_REDIS_HOST: redis
