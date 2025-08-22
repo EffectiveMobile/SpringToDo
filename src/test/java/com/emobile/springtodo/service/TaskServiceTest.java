@@ -1,7 +1,6 @@
 package com.emobile.springtodo.service;
 
 import com.emobile.springtodo.dto.request.TaskRequest;
-import com.emobile.springtodo.dto.request.TaskUpdateRequest;
 import com.emobile.springtodo.entity.Task;
 import com.emobile.springtodo.mapper.TaskMapper;
 import com.emobile.springtodo.repository.TaskRepository;
@@ -18,11 +17,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+
 @ExtendWith(MockitoExtension.class)
 public class TaskServiceTest {
 
@@ -33,7 +32,7 @@ public class TaskServiceTest {
     @Spy
     private TaskMapper mapper = Mappers.getMapper(TaskMapper.class);
 
-    private Clock fixedTime = Clock.fixed(Instant.ofEpochSecond(1),  ZoneId.systemDefault());
+    private Clock fixedTime = Clock.fixed(Instant.ofEpochSecond(1), ZoneId.systemDefault());
     private LocalDateTime now = LocalDateTime.now(fixedTime);
 
     @Test
