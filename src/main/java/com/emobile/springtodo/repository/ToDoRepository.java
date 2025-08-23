@@ -2,6 +2,7 @@ package com.emobile.springtodo.repository;
 
 import com.emobile.springtodo.entity.ToDo;
 import com.emobile.springtodo.exception.DatabaseUnavailableException;
+import com.emobile.springtodo.exception.InvalidPaginationParametersException;
 import com.emobile.springtodo.exception.ToDoNotFoundException;
 import com.emobile.springtodo.mapper.JDBCToDoMapper;
 import lombok.RequiredArgsConstructor;
@@ -86,16 +87,15 @@ public class ToDoRepository {
         }
     }
 
-    public List<ToDo> findAll(int pageSize, int pageNumber) {
-        if (pageSize <= 0 || pageNumber <= 0) {
-            throw new IllegalArgumentException("Page size and page number must be positive integers");
+    public List<ToDo> findAll(int limit, int offset) {
+        if (limit <= 0 || offset < 0) {
+            throw new IllegalArgumentException("Limit must be positive and offset must be non-negative");
         }
 
         String query = "SELECT * FROM todo ORDER BY id LIMIT ? OFFSET ?";
-        int offset = (pageNumber - 1) * pageSize;
 
         try {
-            List<ToDo> todos = jdbcTemplate.query(query, mapper, pageSize, offset);
+            List<ToDo> todos = jdbcTemplate.query(query, mapper, limit, offset);
             return todos;
         } catch (DataAccessException e) {
             throw new RuntimeException("Failed to fetch ToDo list from database", e);

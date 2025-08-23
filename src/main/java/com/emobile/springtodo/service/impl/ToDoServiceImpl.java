@@ -60,9 +60,9 @@ public class ToDoServiceImpl implements ToDoService {
     }
 
     @Override
-    @Cacheable(value = "todosList", key = "'pageSize:' + #pageSize + ':pageNumber:' + #pageNumber")
-    public List<ToDoResponseDto> findAll(int pageSize, int pageNumber) {
-        List<ToDo> todos = toDoRepository.findAll(pageSize, pageNumber);
+    @Cacheable(value = "todosList", key = "'limit:' + #limit + ':offset:' + #offset")
+    public List<ToDoResponseDto> findAll(int limit, int offset) {
+        List<ToDo> todos = toDoRepository.findAll(limit, offset);
         List<ToDoResponseDto> list = todos.stream()
                 .map(toDoMapper::fromEntityToResponseDto)
                 .toList();

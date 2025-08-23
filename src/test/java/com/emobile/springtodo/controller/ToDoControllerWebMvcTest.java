@@ -119,11 +119,11 @@ class ToDoControllerWebMvcTest {
         ToDo entity = createToDo(FIXED_ID, "Task", FIXED_DATE, false);
         ToDoResponseDto dto = createResponseDto(entity);
 
-        Mockito.when(toDoService.findAll(10, 1)).thenReturn(List.of(dto));
+        Mockito.when(toDoService.findAll(10, 0)).thenReturn(List.of(dto));
 
         mockMvc.perform(get("/todos")
-                        .param("pageSize", "10")
-                        .param("pageNumber", "1"))
+                        .param("limit", "10")
+                        .param("offset", "0"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].description").value("Task"));
     }

@@ -15,5 +15,5 @@ public interface ToDoService {
 
     String delete(UUID id);
 
-    List<ToDoResponseDto> findAll(int pageSize, int pageNumber);
+    List<ToDoResponseDto> findAll(int limit, int offset);
 }

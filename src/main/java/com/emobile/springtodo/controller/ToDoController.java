@@ -51,9 +51,9 @@ public class ToDoController implements IToDoController {
     }
 
     @GetMapping
-    public List<ToDoResponseDto> findAll(@RequestParam @Positive int pageSize,
-                                         @RequestParam @PositiveOrZero int pageNumber) {
-        return toDoService.findAll(pageSize, pageNumber);
+    public List<ToDoResponseDto> findAll(@RequestParam @Positive int limit,
+                                         @RequestParam @PositiveOrZero int offset) {
+        return toDoService.findAll(limit, offset);
     }
 
 }

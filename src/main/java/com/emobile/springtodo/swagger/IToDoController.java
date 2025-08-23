@@ -385,7 +385,7 @@ public interface IToDoController {
                                                         "timestamp":"2025-08-21T12:00:00Z",
                                                         "status":400,
                                                         "error":"Bad Request",
-                                                        "message":"pageSize and pageNumber must be positive integers"
+                                                        "message":"Limit must be positive and offset must be non-negative"
                                                     }"""
                                     )
                             )
@@ -421,6 +421,6 @@ public interface IToDoController {
                     )
             }
     )
-    List<ToDoResponseDto> findAll(@RequestParam @Positive int pageSize, @RequestParam @PositiveOrZero int pageNumber);
+    List<ToDoResponseDto> findAll(@RequestParam @Positive int limit, @RequestParam @PositiveOrZero int offset);
 
 }
