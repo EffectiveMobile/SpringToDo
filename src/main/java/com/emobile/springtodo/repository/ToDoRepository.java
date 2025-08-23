@@ -89,7 +89,7 @@ public class ToDoRepository {
 
     public List<ToDo> findAll(int limit, int offset) {
         if (limit <= 0 || offset < 0) {
-            throw new IllegalArgumentException("Limit must be positive and offset must be non-negative");
+            throw new InvalidPaginationParametersException("Limit must be positive and offset must be non-negative");
         }
 
         String query = "SELECT * FROM todo ORDER BY id LIMIT ? OFFSET ?";
@@ -98,7 +98,7 @@ public class ToDoRepository {
             List<ToDo> todos = jdbcTemplate.query(query, mapper, limit, offset);
             return todos;
         } catch (DataAccessException e) {
-            throw new RuntimeException("Failed to fetch ToDo list from database", e);
+            throw new DatabaseUnavailableException("Failed to fetch ToDo list from database", e);
         }
     }
 

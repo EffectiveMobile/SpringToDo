@@ -385,7 +385,7 @@ public interface IToDoController {
                                                         "timestamp":"2025-08-21T12:00:00Z",
                                                         "status":400,
                                                         "error":"Bad Request",
-                                                        "message":"Limit must be positive and offset must be non-negative"
+                                                        "message":"Invalid pagination parameters: limit must be positive and offset must be non-negative"
                                                     }"""
                                     )
                             )

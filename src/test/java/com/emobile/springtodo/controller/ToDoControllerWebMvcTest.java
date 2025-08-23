@@ -139,4 +139,14 @@ class ToDoControllerWebMvcTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").exists());
     }
+
+    @Test
+    @DisplayName("GET /todos - should return 400 on invalid pagination parameters")
+    void testInvalidPaginationParameters() throws Exception {
+        mockMvc.perform(get("/todos")
+                        .param("limit", "0")
+                        .param("offset", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("findAll.limit: must be greater than 0"));
+    }
 }
