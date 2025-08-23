@@ -5,6 +5,7 @@ import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import com.emobile.springtodo.service.ToDoService;
 import com.emobile.springtodo.swagger.IToDoController;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -51,7 +52,7 @@ public class ToDoController implements IToDoController {
 
     @GetMapping
     public List<ToDoResponseDto> findAll(@RequestParam @Positive int pageSize,
-                                         @RequestParam @Positive int pageNumber) {
+                                         @RequestParam @PositiveOrZero int pageNumber) {
         return toDoService.findAll(pageSize, pageNumber);
     }
 

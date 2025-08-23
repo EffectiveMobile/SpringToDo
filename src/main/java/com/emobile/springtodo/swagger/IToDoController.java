@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -420,6 +421,6 @@ public interface IToDoController {
                     )
             }
     )
-    List<ToDoResponseDto> findAll(@RequestParam @Positive int pageSize, @RequestParam @Positive int pageNumber);
+    List<ToDoResponseDto> findAll(@RequestParam @Positive int pageSize, @RequestParam @PositiveOrZero int pageNumber);
 
 }
