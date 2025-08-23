@@ -47,27 +47,27 @@ public class ToDoControllerIT {
     }
 
     @Test
-    @DisplayName("GET /todo/{id} - invalid UUID returns 400")
+    @DisplayName("GET /todos/{id} - invalid UUID returns 400")
     void testGetTodoInvalidUUID() {
         String invalidId = "abc-123";
-        ResponseEntity<String> response = restTemplate.getForEntity("/todo/" + invalidId, String.class);
+        ResponseEntity<String> response = restTemplate.getForEntity("/todos/" + invalidId, String.class);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertTrue(response.getBody().contains("Invalid UUID format"));
     }
 
     @Test
-    @DisplayName("GET /todo/{id} - non-existing ID returns 404")
+    @DisplayName("GET /todos/{id} - non-existing ID returns 404")
     void testGetTodoNotFound() {
         String id = UUID.randomUUID().toString();
-        ResponseEntity<String> response = restTemplate.getForEntity("/todo/" + id, String.class);
+        ResponseEntity<String> response = restTemplate.getForEntity("/todos/" + id, String.class);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertTrue(response.getBody().contains("not found"));
     }
 
     @Test
-    @DisplayName("POST /todo - should create todo")
+    @DisplayName("POST /todos - should create todo")
     void testCreateTodo() {
         ToDoRequestDto request = ToDoRequestDto.builder()
                 .description("Integration Task")
@@ -75,7 +75,7 @@ public class ToDoControllerIT {
                 .done(false)
                 .build();
 
-        ResponseEntity<ToDoResponseDto> response = restTemplate.postForEntity("/todo", request, ToDoResponseDto.class);
+        ResponseEntity<ToDoResponseDto> response = restTemplate.postForEntity("/todos", request, ToDoResponseDto.class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody().id());
@@ -84,7 +84,7 @@ public class ToDoControllerIT {
     }
 
     @Test
-    @DisplayName("POST /todo - invalid data returns 400")
+    @DisplayName("POST /todos - invalid data returns 400")
     void testCreateTodoValidationError() {
         ToDoRequestDto invalidRequest = ToDoRequestDto.builder()
                 .description("") // blank description
@@ -92,7 +92,7 @@ public class ToDoControllerIT {
                 .done(false)
                 .build();
 
-        ResponseEntity<String> response = restTemplate.postForEntity("/todo", invalidRequest, String.class);
+        ResponseEntity<String> response = restTemplate.postForEntity("/todos", invalidRequest, String.class);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertTrue(response.getBody().contains("Description can not be blank"));
@@ -101,7 +101,7 @@ public class ToDoControllerIT {
 
     @Test
     @Sql(scripts = "/test-data/todos.sql")
-    @DisplayName("PUT /todo/{id} - should update todo")
+    @DisplayName("PUT /todos/{id} - should update todo")
     void testUpdateTodo() {
         String id = "1fcc470d-a691-4d0d-9a23-b8b455c5f586";
         ToDoRequestDto request = ToDoRequestDto.builder()
@@ -114,7 +114,7 @@ public class ToDoControllerIT {
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         HttpEntity<ToDoRequestDto> entity = new HttpEntity<>(request, headers);
-        ResponseEntity<ToDoResponseDto> response = restTemplate.exchange("/todo/" + id, HttpMethod.PUT, entity, ToDoResponseDto.class);
+        ResponseEntity<ToDoResponseDto> response = restTemplate.exchange("/todos/" + id, HttpMethod.PUT, entity, ToDoResponseDto.class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Updated Task", response.getBody().description());
@@ -122,7 +122,7 @@ public class ToDoControllerIT {
     }
 
     @Test
-    @DisplayName("PUT /todo/{id} - non-existing todo returns 404")
+    @DisplayName("PUT /todos/{id} - non-existing todo returns 404")
     void testUpdateTodoNotFound() {
         String id = UUID.randomUUID().toString();
         ToDoRequestDto request = ToDoRequestDto.builder()
@@ -135,7 +135,7 @@ public class ToDoControllerIT {
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         HttpEntity<ToDoRequestDto> entity = new HttpEntity<>(request, headers);
-        ResponseEntity<String> response = restTemplate.exchange("/todo/" + id, HttpMethod.PUT, entity, String.class);
+        ResponseEntity<String> response = restTemplate.exchange("/todos/" + id, HttpMethod.PUT, entity, String.class);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertTrue(response.getBody().contains("not found"));
@@ -143,20 +143,20 @@ public class ToDoControllerIT {
 
     @Test
     @Sql(scripts = "/test-data/todos.sql")
-    @DisplayName("DELETE /todo/{id} - should delete todo")
+    @DisplayName("DELETE /todos/{id} - should delete todo")
     void testDeleteTodo() {
         String id = "1fcc470d-a691-4d0d-9a23-b8b455c5f586";
-        ResponseEntity<String> response = restTemplate.exchange("/todo/" + id, HttpMethod.DELETE, null, String.class);
+        ResponseEntity<String> response = restTemplate.exchange("/todos/" + id, HttpMethod.DELETE, null, String.class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertTrue(response.getBody().contains("has been deleted"));
     }
 
     @Test
-    @DisplayName("DELETE /todo/{id} - non-existing todo returns 404")
+    @DisplayName("DELETE /todos/{id} - non-existing todo returns 404")
     void testDeleteTodoNotFound() {
         String id = UUID.randomUUID().toString();
-        ResponseEntity<String> response = restTemplate.exchange("/todo/" + id, HttpMethod.DELETE, null, String.class);
+        ResponseEntity<String> response = restTemplate.exchange("/todos/" + id, HttpMethod.DELETE, null, String.class);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertTrue(response.getBody().contains("not found"));

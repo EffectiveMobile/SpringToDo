@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/todo")
+@RequestMapping("/todos")
 @RequiredArgsConstructor
 @Validated
 public class ToDoController implements IToDoController {
@@ -49,7 +49,7 @@ public class ToDoController implements IToDoController {
         return toDoService.delete(id);
     }
 
-    @GetMapping("/all")
+    @GetMapping
     public List<ToDoResponseDto> findAll(@RequestParam @Positive int pageSize,
                                          @RequestParam @Positive int pageNumber) {
         return toDoService.findAll(pageSize, pageNumber);

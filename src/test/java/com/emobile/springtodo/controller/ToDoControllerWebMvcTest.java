@@ -45,7 +45,7 @@ class ToDoControllerWebMvcTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("POST /todo - should create todo")
+    @DisplayName("POST /todos - should create todo")
     void testCreateTodo() throws Exception {
         ToDo entity = createToDo(FIXED_ID, "Test Task", FIXED_DATE, false);
         ToDoRequestDto request = createRequestDto(FIXED_ID, FIXED_DATE, false);
@@ -53,7 +53,7 @@ class ToDoControllerWebMvcTest {
 
         Mockito.when(toDoService.save(any(ToDoRequestDto.class))).thenReturn(response);
 
-        mockMvc.perform(post("/todo")
+        mockMvc.perform(post("/todos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -63,31 +63,31 @@ class ToDoControllerWebMvcTest {
     }
 
     @Test
-    @DisplayName("GET /todo/{id} - should return todo")
+    @DisplayName("GET /todos/{id} - should return todo")
     void testFindById() throws Exception {
         ToDo entity = createToDo(FIXED_ID, "Test", FIXED_DATE, false);
         ToDoResponseDto response = createResponseDto(entity);
 
         Mockito.when(toDoService.findById(eq(UUID.fromString(FIXED_ID)))).thenReturn(response);
 
-        mockMvc.perform(get("/todo/" + FIXED_ID))
+        mockMvc.perform(get("/todos/" + FIXED_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(FIXED_ID))
                 .andExpect(jsonPath("$.description").value("Test"));
     }
 
     @Test
-    @DisplayName("GET /todo/{id} - should return 404 if not found")
+    @DisplayName("GET /todos/{id} - should return 404 if not found")
     void testFindById_NotFound() throws Exception {
         Mockito.when(toDoService.findById(eq(UUID.fromString(FIXED_ID)))).thenThrow(new ToDoNotFoundException(UUID.fromString(FIXED_ID)));
 
-        mockMvc.perform(get("/todo/" + FIXED_ID))
+        mockMvc.perform(get("/todos/" + FIXED_ID))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").exists());
     }
 
     @Test
-    @DisplayName("PUT /todo/{id} - should update todo")
+    @DisplayName("PUT /todos/{id} - should update todo")
     void testUpdateTodo() throws Exception {
         ToDo entity = createToDo(FIXED_ID, "Updated Task", FIXED_DATE, true);
         ToDoRequestDto request = createRequestDto(FIXED_ID, FIXED_DATE, true);
@@ -95,7 +95,7 @@ class ToDoControllerWebMvcTest {
 
         Mockito.when(toDoService.update(any(ToDoRequestDto.class), eq(UUID.fromString(FIXED_ID)))).thenReturn(response);
 
-        mockMvc.perform(put("/todo/" + FIXED_ID)
+        mockMvc.perform(put("/todos/" + FIXED_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -104,24 +104,24 @@ class ToDoControllerWebMvcTest {
     }
 
     @Test
-    @DisplayName("DELETE /todo/{id} - should delete todo")
+    @DisplayName("DELETE /todos/{id} - should delete todo")
     void testDeleteTodo() throws Exception {
         Mockito.when(toDoService.delete(eq(UUID.fromString(FIXED_ID)))).thenReturn("Deleted " + FIXED_ID);
 
-        mockMvc.perform(delete("/todo/" + FIXED_ID))
+        mockMvc.perform(delete("/todos/" + FIXED_ID))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Deleted " + FIXED_ID));
     }
 
     @Test
-    @DisplayName("GET /todo/all - should return list of todos")
+    @DisplayName("GET /todos/all - should return list of todos")
     void testFindAll() throws Exception {
         ToDo entity = createToDo(FIXED_ID, "Task", FIXED_DATE, false);
         ToDoResponseDto dto = createResponseDto(entity);
 
         Mockito.when(toDoService.findAll(10, 1)).thenReturn(List.of(dto));
 
-        mockMvc.perform(get("/todo/all")
+        mockMvc.perform(get("/todos")
                         .param("pageSize", "10")
                         .param("pageNumber", "1"))
                 .andExpect(status().isOk())
@@ -129,11 +129,11 @@ class ToDoControllerWebMvcTest {
     }
 
     @Test
-    @DisplayName("POST /todo - should return 400 on invalid request")
+    @DisplayName("POST /todos - should return 400 on invalid request")
     void testValidationError() throws Exception {
         ToDoRequestDto invalidRequest = new ToDoRequestDto("", null, false);
 
-        mockMvc.perform(post("/todo")
+        mockMvc.perform(post("/todos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest())
