@@ -1,6 +1,7 @@
 package com.emobile.springtodo.service.impl;
 
 import com.emobile.springtodo.dto.request.ToDoRequestDto;
+import com.emobile.springtodo.dto.response.DeleteResponseDto;
 import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import com.emobile.springtodo.entity.ToDo;
 import com.emobile.springtodo.exception.ToDoNotFoundException;
@@ -54,9 +55,12 @@ public class ToDoServiceImpl implements ToDoService {
             @CacheEvict(value = "todos", key = "#id"),
             @CacheEvict(value = "todosList", allEntries = true)
     })
-    public String delete(UUID id) {
+    public DeleteResponseDto delete(UUID id) {
         toDoRepository.delete(id);
-        return String.format("ToDo with id: %s has been deleted", id);
+        return DeleteResponseDto.builder()
+                .message("ToDo has been deleted successfully")
+                .id(id)
+                .build();
     }
 
     @Override

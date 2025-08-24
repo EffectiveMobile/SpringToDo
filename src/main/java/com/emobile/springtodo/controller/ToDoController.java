@@ -1,6 +1,7 @@
 package com.emobile.springtodo.controller;
 
 import com.emobile.springtodo.dto.request.ToDoRequestDto;
+import com.emobile.springtodo.dto.response.DeleteResponseDto;
 import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import com.emobile.springtodo.service.ToDoService;
 import com.emobile.springtodo.swagger.IToDoController;
@@ -46,7 +47,7 @@ public class ToDoController implements IToDoController {
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable UUID id) {
+    public DeleteResponseDto delete(@PathVariable UUID id) {
         return toDoService.delete(id);
     }
 

@@ -17,7 +17,11 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import org.skyscreamer.jsonassert.JSONAssert;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
@@ -48,22 +52,22 @@ public class ToDoControllerIT {
 
     @Test
     @DisplayName("GET /todos/{id} - invalid UUID returns 400")
-    void testGetTodoInvalidUUID() {
+    void testGetTodoInvalidUUID() throws Exception {
         String invalidId = "abc-123";
         ResponseEntity<String> response = restTemplate.getForEntity("/todos/" + invalidId, String.class);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertTrue(response.getBody().contains("Invalid UUID format"));
+        JSONAssert.assertEquals("{\"message\":\"Invalid UUID format: abc-123\"}", response.getBody(), false);
     }
 
     @Test
     @DisplayName("GET /todos/{id} - non-existing ID returns 404")
-    void testGetTodoNotFound() {
+    void testGetTodoNotFound() throws Exception {
         String id = UUID.randomUUID().toString();
         ResponseEntity<String> response = restTemplate.getForEntity("/todos/" + id, String.class);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertTrue(response.getBody().contains("not found"));
+        JSONAssert.assertEquals("{\"message\":\"ToDo with id " + id + " not found\"}", response.getBody(), false);
     }
 
     @Test
@@ -85,16 +89,17 @@ public class ToDoControllerIT {
 
     @Test
     @DisplayName("POST /todos - invalid data returns 400")
-    void testCreateTodoValidationError() {
+    void testCreateTodoValidationError() throws Exception {
         ToDoRequestDto invalidRequest = ToDoRequestDto.builder()
-                .description("") // blank description
-                .expirationDate(LocalDateTime.now().minusDays(1)) // past date
+                .description("")
+                .expirationDate(LocalDateTime.now().minusDays(1))
                 .done(false)
                 .build();
 
         ResponseEntity<String> response = restTemplate.postForEntity("/todos", invalidRequest, String.class);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertTrue(response.getBody().contains("Description must contain from 1 to 255 characters"));
         assertTrue(response.getBody().contains("Description can not be blank"));
         assertTrue(response.getBody().contains("Expiration date must be in future"));
     }
@@ -123,7 +128,7 @@ public class ToDoControllerIT {
 
     @Test
     @DisplayName("PUT /todos/{id} - non-existing todo returns 404")
-    void testUpdateTodoNotFound() {
+    void testUpdateTodoNotFound() throws Exception {
         String id = UUID.randomUUID().toString();
         ToDoRequestDto request = ToDoRequestDto.builder()
                 .description("Updated Task")
@@ -138,27 +143,27 @@ public class ToDoControllerIT {
         ResponseEntity<String> response = restTemplate.exchange("/todos/" + id, HttpMethod.PUT, entity, String.class);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertTrue(response.getBody().contains("not found"));
+        JSONAssert.assertEquals("{\"message\":\"ToDo with id " + id + " not found\"}", response.getBody(), false);
     }
 
     @Test
     @Sql(scripts = "/test-data/todos.sql")
     @DisplayName("DELETE /todos/{id} - should delete todo")
-    void testDeleteTodo() {
+    void testDeleteTodo() throws Exception {
         String id = "1fcc470d-a691-4d0d-9a23-b8b455c5f586";
         ResponseEntity<String> response = restTemplate.exchange("/todos/" + id, HttpMethod.DELETE, null, String.class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertTrue(response.getBody().contains("has been deleted"));
+        JSONAssert.assertEquals("{\"message\":\"ToDo has been deleted successfully\",\"id\":\"" + id + "\"}", response.getBody(), false);
     }
 
     @Test
     @DisplayName("DELETE /todos/{id} - non-existing todo returns 404")
-    void testDeleteTodoNotFound() {
+    void testDeleteTodoNotFound() throws Exception {
         String id = UUID.randomUUID().toString();
         ResponseEntity<String> response = restTemplate.exchange("/todos/" + id, HttpMethod.DELETE, null, String.class);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertTrue(response.getBody().contains("not found"));
+        JSONAssert.assertEquals("{\"message\":\"ToDo with id " + id + " not found\"}", response.getBody(), false);
     }
 }

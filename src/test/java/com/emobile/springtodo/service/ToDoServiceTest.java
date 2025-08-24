@@ -1,6 +1,7 @@
 package com.emobile.springtodo.service;
 
 import com.emobile.springtodo.dto.request.ToDoRequestDto;
+import com.emobile.springtodo.dto.response.DeleteResponseDto;
 import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import com.emobile.springtodo.entity.ToDo;
 import com.emobile.springtodo.exception.ToDoNotFoundException;
@@ -101,13 +102,14 @@ class ToDoServiceTest {
     }
 
     @Test
-    @DisplayName("should delete ToDo and return message")
-    void delete_whenPresent_shouldReturnMessage() {
+    @DisplayName("should delete ToDo and return response")
+    void delete_whenPresent_shouldReturnResponse() {
         doNothing().when(repository).delete(UUID.fromString(FIXED_ID));
 
-        String result = service.delete(UUID.fromString(FIXED_ID));
+        DeleteResponseDto result = service.delete(UUID.fromString(FIXED_ID));
 
-        assertThat(result).isEqualTo("ToDo with id: " + FIXED_ID + " has been deleted");
+        assertThat(result.message()).isEqualTo("ToDo has been deleted successfully");
+        assertThat(result.id()).isEqualTo(UUID.fromString(FIXED_ID));
         verify(repository).delete(UUID.fromString(FIXED_ID));
     }
 

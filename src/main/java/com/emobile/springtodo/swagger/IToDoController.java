@@ -1,6 +1,7 @@
 package com.emobile.springtodo.swagger;
 
 import com.emobile.springtodo.dto.request.ToDoRequestDto;
+import com.emobile.springtodo.dto.response.DeleteResponseDto;
 import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -271,7 +272,10 @@ public interface IToDoController {
                             content = @Content(
                                     examples = @ExampleObject(
                                             value = """
-                                                    "ToDo with id '0029d35b-c371-4461-b127-43725835c92e' was successfully deleted"
+                                                    {
+                                                        "message": "ToDo has been deleted successfully",
+                                                        "id": "0029d35b-c371-4461-b127-43725835c92e"
+                                                    }
                                                     """
                                     )
                             )
@@ -337,7 +341,7 @@ public interface IToDoController {
                     )
             }
     )
-    String delete(@PathVariable UUID id);
+    DeleteResponseDto delete(@PathVariable UUID id);
 
     @Operation(
             summary = "Get a paginated list of tasks",

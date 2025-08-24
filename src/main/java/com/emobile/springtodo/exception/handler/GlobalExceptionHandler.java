@@ -67,11 +67,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public String handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+    public ErrorResponseDto handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         if (ex.getRequiredType() != null && ex.getRequiredType().equals(UUID.class)) {
-            return "Invalid UUID format: " + ex.getValue();
+            return buildError(HttpStatus.BAD_REQUEST, "Invalid UUID format: " + ex.getValue());
         }
-        return "Invalid parameter: " + ex.getName();
+        return buildError(HttpStatus.BAD_REQUEST, "Invalid parameter: " + ex.getName());
     }
 
 

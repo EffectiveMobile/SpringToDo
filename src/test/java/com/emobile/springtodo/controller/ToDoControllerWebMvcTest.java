@@ -1,6 +1,7 @@
 package com.emobile.springtodo.controller;
 
 import com.emobile.springtodo.dto.request.ToDoRequestDto;
+import com.emobile.springtodo.dto.response.DeleteResponseDto;
 import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import com.emobile.springtodo.entity.ToDo;
 import com.emobile.springtodo.exception.ToDoNotFoundException;
@@ -106,11 +107,17 @@ class ToDoControllerWebMvcTest {
     @Test
     @DisplayName("DELETE /todos/{id} - should delete todo")
     void testDeleteTodo() throws Exception {
-        Mockito.when(toDoService.delete(eq(UUID.fromString(FIXED_ID)))).thenReturn("Deleted " + FIXED_ID);
+        DeleteResponseDto deleteResponse = DeleteResponseDto.builder()
+                .message("ToDo has been deleted successfully")
+                .id(UUID.fromString(FIXED_ID))
+                .build();
+        
+        Mockito.when(toDoService.delete(eq(UUID.fromString(FIXED_ID)))).thenReturn(deleteResponse);
 
         mockMvc.perform(delete("/todos/" + FIXED_ID))
                 .andExpect(status().isOk())
-                .andExpect(content().string("Deleted " + FIXED_ID));
+                .andExpect(jsonPath("$.message").value("ToDo has been deleted successfully"))
+                .andExpect(jsonPath("$.id").value(FIXED_ID));
     }
 
     @Test
