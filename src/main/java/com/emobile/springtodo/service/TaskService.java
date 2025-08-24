@@ -9,10 +9,12 @@ import com.emobile.springtodo.repository.TaskRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class TaskService {
 
     private final TaskRepository repository;
@@ -38,7 +40,7 @@ public class TaskService {
 
     public Long create(TaskRequest request) {
         Tasks tasks = mapper.toEntity(request);
-        return (long) repository.save(tasks);
+        return repository.save(tasks);
     }
 
     @CacheEvict(value = "tasks", key = "#id")
@@ -55,11 +57,11 @@ public class TaskService {
 
     @CacheEvict(value = "tasks", key = "#id")
     public void delete(Long id) {
-        if (repository.delete(id) == 0) {
+        if (repository.findById(id).isEmpty()) {
             throw new NotFoundException("Task not found with id: " + id);
         }
+        repository.delete(id);
     }
-
 
     public int countCompleted() {
         return repository.countCompleted();
