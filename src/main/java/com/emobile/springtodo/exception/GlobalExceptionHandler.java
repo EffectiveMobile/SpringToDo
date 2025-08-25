@@ -18,34 +18,34 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException e,
                                                                HttpServletRequest req) {
-        return buildErrorResponse(e, req, HttpStatus.BAD_REQUEST, "Validation Failed");
+        return buildErrorResponse(e, req, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(RuntimeException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleRuntimeException(RuntimeException e, HttpServletRequest req) {
-        return buildErrorResponse(e, req, HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error");
+        return buildErrorResponse(e, req, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFoundException(NotFoundException e, HttpServletRequest req) {
-        return buildErrorResponse(e, req, HttpStatus.NOT_FOUND, "Not Found");
+        return buildErrorResponse(e, req, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse handleIllegalArgumentException(IllegalArgumentException e, HttpServletRequest req) {
-        return buildErrorResponse(e, req, HttpStatus.BAD_REQUEST, "Illegal argument Exception");
+        return buildErrorResponse(e, req, HttpStatus.BAD_REQUEST);
     }
 
-    private ErrorResponse buildErrorResponse(Throwable e, HttpServletRequest req, HttpStatus status, String error) {
+    private ErrorResponse buildErrorResponse(Throwable e, HttpServletRequest req, HttpStatus status) {
         return ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
                 .url(req.getRequestURI())
                 .message(e.getMessage())
                 .status(status.value())
-                .error(error)
+                .error(status.getReasonPhrase())
                 .build();
     }
 

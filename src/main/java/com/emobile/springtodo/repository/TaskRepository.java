@@ -30,15 +30,17 @@ public class TaskRepository {
                 .findFirst();
     }
 
-    public List<Task> findAll(int limit, int offset) {
-        String sql = "SELECT * FROM task ORDER BY created_at DESC LIMIT ?, ? ";
+    public List<Task> findAll(Integer limit, Integer offset) {
+        String sql = "SELECT * FROM task ORDER BY created_at DESC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(Task.class), limit, offset);
     }
 
-    public Long save(Task task) {
+    public Task save(Task task) {
         String sql = "INSERT INTO task (title, description, completed) VALUES (?, ?, ?) RETURNING id";
-        return jdbcTemplate.queryForObject(sql, Long.class,
+        Long id = jdbcTemplate.queryForObject(sql, Long.class,
                 task.getTitle(), task.getDescription(), task.isCompleted());
+        task.setId(id);
+        return task;
     }
 
     public int update(Task task) {
@@ -54,6 +56,11 @@ public class TaskRepository {
     public int completedCountAllTasks() {
         String sql = "SELECT COUNT(*) FROM task WHERE completed = true";
         return jdbcTemplate.queryForObject(sql, Integer.class);
+    }
+
+    public long countAllTasks() {
+        String sql = "SELECT COUNT(*) FROM task";
+        return jdbcTemplate.queryForObject(sql, Long.class);
     }
 
 }

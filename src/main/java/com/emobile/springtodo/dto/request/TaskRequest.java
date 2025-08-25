@@ -13,10 +13,10 @@ import lombok.Setter;
 @NoArgsConstructor
 public class TaskRequest {
     @Schema(name = "title", description = "Title for Task")
-    @NotBlank(message = "Title cannot be empty!")
+    @NotBlank(message = "Поле Title не может быть пустым!")
     private String title;
     @Schema(name = "description", description = "Description for Task")
-    @NotBlank(message = "Description cannot be empty!")
+    @NotBlank(message = "Поле Description не может быть пустым!")
     private String description;
     private boolean completed;
 }

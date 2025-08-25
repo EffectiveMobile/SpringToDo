@@ -1,6 +1,8 @@
 package com.emobile.springtodo.service;
 
 import com.emobile.springtodo.dto.request.TaskRequest;
+import com.emobile.springtodo.dto.request.TaskUpdateRequest;
+import com.emobile.springtodo.dto.response.TaskResponse;
 import com.emobile.springtodo.entity.Task;
 import com.emobile.springtodo.mapper.TaskMapper;
 import com.emobile.springtodo.repository.TaskRepository;
@@ -17,8 +19,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -36,7 +41,7 @@ public class TaskServiceTest {
     private LocalDateTime now = LocalDateTime.now(fixedTime);
 
     @Test
-    @DisplayName("CreateTask")
+    @DisplayName("Создание задачи")
     void createTaskTest() {
         Long taskId = 1L;
         TaskRequest request = new TaskRequest();
@@ -44,14 +49,89 @@ public class TaskServiceTest {
         request.setDescription("description");
         request.setCompleted(false);
 
-        Task task = new Task(null, "title", "description", false, now);
+        Task task = new Task(1L, "title", "description", false, now);
         when(mapper.toEntity(request)).thenReturn(task);
-        when(taskRepository.save(any(Task.class))).thenReturn(taskId);
+        when(taskRepository.save(any(Task.class))).thenReturn(task);
 
-        Long id = service.createTask(request);
+        TaskResponse response = service.createTask(request);
 
-        assertThat(id).isEqualTo(taskId);
+        assertEquals(response.getId(), task.getId());
+        assertEquals(response.getTitle(), task.getTitle());
+        assertEquals(response.getDescription(), task.getDescription());
+        assertEquals(response.isCompleted(), task.isCompleted());
+
         verify(taskRepository, times(1)).save(any(Task.class));
+    }
+
+    @Test
+    @DisplayName("Обновление задачи по id")
+    void updateTaskTest() {
+        Long taskId = 1L;
+        Task actualTask = new Task(1L, "title", "description", false, now);
+        Task updateTask = new Task(1L, "newTitle", "newDescription", true, now);
+        TaskUpdateRequest request = TaskUpdateRequest.builder()
+                .title("newTitle").description("newDescription").completed(true).build();
+        when(taskRepository.findById(taskId)).thenReturn(Optional.of(actualTask));
+        when(taskRepository.save(any(Task.class))).thenReturn(updateTask);
+
+        TaskResponse updated = service.update(taskId, request);
+
+        assertEquals(updated.getTitle(), request.getTitle());
+        assertEquals(updated.getDescription(), request.getDescription());
+        assertTrue(updated.isCompleted());
+        assertEquals(updated.getCompletedAt(), actualTask.getCompletedAt());
+        verify(taskRepository, times(1)).findById(taskId);
+    }
+
+    @Test
+    @DisplayName("Удачение задачи по id")
+    void deleteTaskTest() {
+        Long taskId = 1L;
+        Task task = new Task(1L, "title", "description", false, now);
+        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+
+        service.delete(taskId);
+
+        verify(taskRepository, times(1)).findById(taskId);
+        verify(taskRepository, times(1)).delete(taskId);
+    }
+
+    @Test
+    @DisplayName("Получение задач по id")
+    void getTaskByIdTest() {
+        Long taskId = 1L;
+        Task task = new Task(1L, "title", "description", false, now);
+        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+
+        TaskResponse result = service.getById(taskId);
+
+        assertEquals(result.getId(), task.getId());
+        assertEquals(result.getTitle(), task.getTitle());
+        assertEquals(result.getDescription(), task.getDescription());
+        assertEquals(result.isCompleted(), task.isCompleted());
+        assertEquals(result.getCompletedAt(), task.getCompletedAt());
+        verify(taskRepository, times(1)).findById(taskId);
+        verify(mapper, times(1)).toResponseDTO(task);
+    }
+
+    @Test
+    @DisplayName("Постраничное получение задач")
+    void getAllTasksTest() {
+        int limit = 1, offset = 0;
+        TaskResponse response = new TaskResponse(1L, "title", "description", false, now);
+        TaskResponse response2 = new TaskResponse(1L, "newTitle", "newDescription", true, now);
+        List<TaskResponse> responseList = List.of(response, response2);
+        List<Task> taskList = List.of(new Task(1L, "title", "description", false, now),
+                new Task(1L, "newTitle", "newDescription", true, now));
+        when(taskRepository.findAll(limit, offset)).thenReturn(taskList);
+        when(taskRepository.countAllTasks()).thenReturn(2L);
+
+        List<TaskResponse> all = service.getAll(limit, offset).getItems();
+
+        assertEquals(all.size(), responseList.size());
+        assertEquals(all.get(0).getId(), responseList.get(0).getId());
+        assertEquals(all.get(1).getId(), responseList.get(1).getId());
+
     }
 
 }

@@ -2,12 +2,16 @@ package com.emobile.springtodo.service;
 
 import com.emobile.springtodo.dto.request.TaskRequest;
 import com.emobile.springtodo.dto.request.TaskUpdateRequest;
+import com.emobile.springtodo.dto.response.PageResponse;
 import com.emobile.springtodo.dto.response.TaskResponse;
 import com.emobile.springtodo.entity.Task;
 import com.emobile.springtodo.exception.exceptions.NotFoundException;
 import com.emobile.springtodo.mapper.TaskMapper;
 import com.emobile.springtodo.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +25,15 @@ public class TaskService {
     private final TaskMapper taskMapper;
 
     @Transactional
-    public Long createTask(TaskRequest dto) {
+    @CacheEvict(value = "tasks", allEntries = true)
+    public TaskResponse createTask(TaskRequest dto) {
         Task entity = taskMapper.toEntity(dto);
-        return taskRepository.save(entity);
+        return taskMapper.toResponseDTO(taskRepository.save(entity));
     }
 
     @Transactional
-    public void update(Long id, TaskUpdateRequest dto) {
+    @CachePut(value = "tasks", key = "#id")
+    public TaskResponse update(Long id, TaskUpdateRequest dto) {
         Task entityById = getEntityById(id);
         entityById.setTitle(dto.getTitle() != null
                 ? dto.getTitle() : entityById.getTitle());
@@ -36,24 +42,31 @@ public class TaskService {
         entityById.setCompleted(dto.isCompleted() == entityById.isCompleted()
                 ? dto.isCompleted() : entityById.isCompleted());
         taskRepository.save(entityById);
+        return taskMapper.toResponseDTO(taskRepository.save(entityById));
     }
 
     @Transactional
+    @CacheEvict(value = "tasks", key = "#id")
     public void delete(Long id) {
         getEntityById(id);
         taskRepository.delete(id);
     }
 
+    @Cacheable(value = "tasks", key = "#id")
     public TaskResponse getById(Long id) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Task not found"));
         return taskMapper.toResponseDTO(task);
     }
 
-    public List<TaskResponse> getAll(int limit, int offset) {
-        return taskRepository.findAll(limit, offset).stream()
+    @Cacheable(value = "PageTasks", key = "#limit + '-' + #offset")
+    public PageResponse<TaskResponse> getAll(int limit, int offset) {
+        List<TaskResponse> allTasks = taskRepository.findAll(limit, offset).stream()
                 .map(taskMapper::toResponseDTO)
                 .toList();
+        long countAllTasks = taskRepository.countAllTasks();
+        PageResponse<?> page = new PageResponse<>(allTasks, limit, offset, countAllTasks);
+        return (PageResponse<TaskResponse>) page;
     }
 
     private Task getEntityById(Long id) {
