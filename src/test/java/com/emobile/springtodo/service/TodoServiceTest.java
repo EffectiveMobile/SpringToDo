@@ -1,5 +1,6 @@
 package com.emobile.springtodo.service;
 
+import com.emobile.springtodo.dto.PageResponse;
 import com.emobile.springtodo.dto.TodoCreateDto;
 import com.emobile.springtodo.dto.TodoDto;
 import com.emobile.springtodo.enums.Status;
@@ -128,6 +129,9 @@ class TodoServiceTest {
     @Test
     @DisplayName("Должен вернуть список всех задач с пагинацией")
     void getAll_ShouldReturnListOfTodos() {
+        int limit = 10;
+        int offset = 0;
+        int total = 1;
         Todo todo = Todo.builder()
                 .id(1L)
                 .title("Test Todo")
@@ -141,15 +145,22 @@ class TodoServiceTest {
                 .build();
         List<Todo> todos = List.of(todo);
 
-        when(todoRepository.findAll(10, 0)).thenReturn(todos);
+        when(todoRepository.findAll(limit, offset)).thenReturn(todos);
+        when(todoRepository.countAllTodos()).thenReturn(total);
         when(todoMapper.toDto(todo)).thenReturn(todoDto);
 
-        List<TodoDto> result = todoService.getAll(10, 0);
+        PageResponse<TodoDto> result = todoService.getAll(limit, offset);
 
         assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals("Test Todo", result.getFirst().getTitle());
-        verify(todoRepository, times(1)).findAll(10, 0);
+        assertEquals(1, result.getContent().size());
+        assertEquals("Test Todo", result.getContent().getFirst().getTitle());
+        assertEquals(total, result.getTotal());
+        assertEquals(limit, result.getLimit());
+        assertEquals(offset, result.getOffset());
+        assertEquals(0, result.getCurrentPage());
+        assertEquals(1, result.getTotalPages());
+        verify(todoRepository, times(1)).findAll(limit, offset);
+        verify(todoRepository, times(1)).countAllTodos();
         verify(todoMapper, times(1)).toDto(todo);
     }
 
@@ -157,6 +168,9 @@ class TodoServiceTest {
     @DisplayName("Должен вернуть список задач пользователя с пагинацией")
     void getTodoByUserName_ShouldReturnUserTodos() {
         String userName = "testuser";
+        int limit = 10;
+        int offset = 0;
+        int total = 1;
         Todo todo = Todo.builder()
                 .id(1L)
                 .title("Test Todo")
@@ -170,15 +184,22 @@ class TodoServiceTest {
                 .build();
         List<Todo> todos = List.of(todo);
 
-        when(todoRepository.findTodosByUserName(userName, 10, 0)).thenReturn(todos);
+        when(todoRepository.findTodosByUserName(userName, limit, offset)).thenReturn(todos);
+        when(todoRepository.countTodosByUserName(userName)).thenReturn(total);
         when(todoMapper.toDto(todo)).thenReturn(todoDto);
 
-        List<TodoDto> result = todoService.getTodoByUserName(userName, 10, 0);
+        PageResponse<TodoDto> result = todoService.getTodoByUserName(userName, limit, offset);
 
         assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals("Test Todo", result.getFirst().getTitle());
-        verify(todoRepository, times(1)).findTodosByUserName(userName, 10, 0);
+        assertEquals(1, result.getContent().size());
+        assertEquals("Test Todo", result.getContent().getFirst().getTitle());
+        assertEquals(total, result.getTotal());
+        assertEquals(limit, result.getLimit());
+        assertEquals(offset, result.getOffset());
+        assertEquals(0, result.getCurrentPage());
+        assertEquals(1, result.getTotalPages());
+        verify(todoRepository, times(1)).findTodosByUserName(userName, limit, offset);
+        verify(todoRepository, times(1)).countTodosByUserName(userName);
         verify(todoMapper, times(1)).toDto(todo);
     }
 
@@ -256,25 +277,47 @@ class TodoServiceTest {
     @Test
     @DisplayName("Должен вернуть пустой список при отсутствии задач")
     void getAll_ShouldReturnEmptyList_WhenNoTodosExist() {
-        when(todoRepository.findAll(10, 0)).thenReturn(List.of());
+        int limit = 10;
+        int offset = 0;
+        int total = 0;
 
-        List<TodoDto> result = todoService.getAll(10, 0);
+        when(todoRepository.findAll(limit, offset)).thenReturn(List.of());
+        when(todoRepository.countAllTodos()).thenReturn(total);
+
+        PageResponse<TodoDto> result = todoService.getAll(limit, offset);
 
         assertNotNull(result);
-        assertTrue(result.isEmpty());
-        verify(todoRepository, times(1)).findAll(10, 0);
+        assertTrue(result.getContent().isEmpty());
+        assertEquals(total, result.getTotal());
+        assertEquals(limit, result.getLimit());
+        assertEquals(offset, result.getOffset());
+        assertEquals(0, result.getCurrentPage());
+        assertEquals(0, result.getTotalPages());
+        verify(todoRepository, times(1)).findAll(limit, offset);
+        verify(todoRepository, times(1)).countAllTodos();
     }
 
     @Test
     @DisplayName("Должен вернуть пустой список при отсутствии задач у пользователя")
     void getTodoByUserName_ShouldReturnEmptyList_WhenNoUserTodosExist() {
         String userName = "testuser";
-        when(todoRepository.findTodosByUserName(userName, 10, 0)).thenReturn(List.of());
+        int limit = 10;
+        int offset = 0;
+        int total = 0;
 
-        List<TodoDto> result = todoService.getTodoByUserName(userName, 10, 0);
+        when(todoRepository.findTodosByUserName(userName, limit, offset)).thenReturn(List.of());
+        when(todoRepository.countTodosByUserName(userName)).thenReturn(total);
+
+        PageResponse<TodoDto> result = todoService.getTodoByUserName(userName, limit, offset);
 
         assertNotNull(result);
-        assertTrue(result.isEmpty());
-        verify(todoRepository, times(1)).findTodosByUserName(userName, 10, 0);
+        assertTrue(result.getContent().isEmpty());
+        assertEquals(total, result.getTotal());
+        assertEquals(limit, result.getLimit());
+        assertEquals(offset, result.getOffset());
+        assertEquals(0, result.getCurrentPage());
+        assertEquals(0, result.getTotalPages());
+        verify(todoRepository, times(1)).findTodosByUserName(userName, limit, offset);
+        verify(todoRepository, times(1)).countTodosByUserName(userName);
     }
 }

@@ -1,6 +1,7 @@
 package com.emobile.springtodo.controller.openApi;
 
 import com.emobile.springtodo.dto.AuthRequest;
+import com.emobile.springtodo.dto.AuthResponse;
 import com.emobile.springtodo.dto.UserDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -29,7 +30,7 @@ public interface AuthApi {
                             schema = @Schema(implementation = Map.class)))
     })
     @PostMapping("/login")
-    Map<String, String> login(@RequestBody AuthRequest request);
+    AuthResponse login(@RequestBody AuthRequest request);
 
     @Operation(summary = "Регистрация пользователя", description = "Создание нового пользователя")
     @ApiResponses(value = {
@@ -38,7 +39,7 @@ public interface AuthApi {
                             schema = @Schema(implementation = UserDto.class))),
             @ApiResponse(responseCode = "400", description = "Пользователь уже существует или неверный формат",
                     content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = Map.class)))
+                            schema = @Schema(implementation = AuthResponse.class)))
     })
     @PostMapping("/register")
     UserDto register(@RequestBody AuthRequest request);

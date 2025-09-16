@@ -101,6 +101,20 @@ public class TodoRepositoryImpl implements TodoRepository {
     }
 
     @Override
+    public int countAllTodos() {
+        String sql = "SELECT COUNT(todos) FROM todos";
+        return jdbcTemplate.queryForObject(sql, Integer.class);
+    }
+
+    @Override
+    public int countTodosByUserName(String userName) {
+        String sql = "SELECT COUNT(*) FROM users_todos ut " +
+                "JOIN users u ON ut.user_id = u.id " +
+                "WHERE u.username = ?";
+        return jdbcTemplate.queryForObject(sql, Integer.class, userName);
+    }
+
+    @Override
     public void deleteTodoById(Long id) {
         String sql = "DELETE FROM todos WHERE id = ?";
         jdbcTemplate.update(sql, id);

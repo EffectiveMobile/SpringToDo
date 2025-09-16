@@ -1,16 +1,13 @@
 package com.emobile.springtodo.security;
 
-
 import com.emobile.springtodo.config.JwtConfig;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
-
 
 @Service
 @RequiredArgsConstructor
@@ -42,4 +39,9 @@ public class JwtService {
                 .getPayload()
                 .getSubject();
     }
+
+    public Long getExpirationTime() {
+        return jwtConfig.getExpirationMs();
+    }
+
 }

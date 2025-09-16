@@ -1,5 +1,5 @@
 databaseChangeLog:
   - include:
-      file: db/changelog/scripts/create_tables.yaml
+      file: db/changelog/scripts/preconditions.yaml
   - include:
       file: db/changelog/scripts/insert_roles.yaml

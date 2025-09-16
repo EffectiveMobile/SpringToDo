@@ -77,9 +77,8 @@ class TodoControllerIntegrationTest extends AbstractIntegrationTest {
     @DisplayName("Должен успешно удалить задачу пользователя")
     @Sql(scripts = {"/sql/cleanup.sql", "/sql/insert-base-data.sql", "/sql/insert-user-todo-for-removal.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
     void shouldRemoveTodoFromUser() throws Exception {
-        String result = mockMvc.perform(delete("/todos/my")
-                        .with(user("testuser").password("password").roles("USER"))
-                        .param("todoName", "Todo to remove"))
+        String result = mockMvc.perform(delete("/todos/current-user/{todoName}", "Todo to remove")
+                        .with(user("testuser").password("password").roles("USER")))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -92,9 +91,8 @@ class TodoControllerIntegrationTest extends AbstractIntegrationTest {
     @DisplayName("Должен вернуть 404 при попытке удаления несуществующей задачи пользователя")
     @Sql(scripts = {"/sql/cleanup.sql", "/sql/insert-base-data.sql", "/sql/insert-user.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
     void shouldReturnNotFoundWhenRemovingNonExistentTodo() throws Exception {
-        MvcResult result = mockMvc.perform(delete("/todos/my")
-                        .with(user("testuser").password("password").roles("USER"))
-                        .param("todoName", "NonExistentTodo"))
+        MvcResult result = mockMvc.perform(delete("/todos/current-user/{todoName}", "NonExistentTodo")
+                        .with(user("testuser").password("password").roles("USER")))
                 .andExpect(status().isNotFound())
                 .andReturn();
 
@@ -106,10 +104,9 @@ class TodoControllerIntegrationTest extends AbstractIntegrationTest {
     @DisplayName("Должен успешно обновить статус задачи")
     @Sql(scripts = {"/sql/cleanup.sql", "/sql/insert-base-data.sql", "/sql/insert-user-todo-for-status.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
     void shouldUpdateTodoStatus() throws Exception {
-        String result = mockMvc.perform(put("/todos/status")
+        String result = mockMvc.perform(patch("/todos/current-user/{title}/status", "Status Todo")
                         .with(user("testuser").password("password").roles("USER"))
-                        .param("status", "CREATED")
-                        .param("title", "Status Todo"))
+                        .param("status", "CREATED"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -122,10 +119,9 @@ class TodoControllerIntegrationTest extends AbstractIntegrationTest {
     @DisplayName("Должен вернуть 404 при попытке обновления статуса несуществующей задачи")
     @Sql(scripts = {"/sql/cleanup.sql", "/sql/insert-base-data.sql", "/sql/insert-user.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
     void shouldReturnNotFoundWhenUpdatingNonExistentTodoStatus() throws Exception {
-        MvcResult result = mockMvc.perform(put("/todos/status")
+        MvcResult result = mockMvc.perform(patch("/todos/current-user/{title}/status", "NonExistentTodo")
                         .with(user("testuser").password("password").roles("USER"))
-                        .param("status", "CREATED")
-                        .param("title", "NonExistentTodo"))
+                        .param("status", "CREATED"))
                 .andExpect(status().isNotFound())
                 .andReturn();
 

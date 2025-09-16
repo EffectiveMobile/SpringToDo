@@ -1,5 +1,6 @@
 package com.emobile.springtodo.service;
 
+import com.emobile.springtodo.dto.PageResponse;
 import com.emobile.springtodo.dto.TodoCreateDto;
 import com.emobile.springtodo.dto.TodoDto;
 import com.emobile.springtodo.enums.Status;
@@ -62,22 +63,30 @@ public class TodoService {
 
     @Cacheable(key = "'all_todos_limit_' + #limit + '_offset_' + #offset")
     @Transactional(readOnly = true)
-    public List<TodoDto> getAll(int limit, int offset) {
-        return repository
-                .findAll(limit,offset)
+    public PageResponse<TodoDto> getAll(int limit, int offset) {
+        List<TodoDto> content = repository
+                .findAll(limit, offset)
                 .stream()
                 .map(mapper::toDto)
                 .toList();
+
+        int total = repository.countAllTodos();
+
+        return createPageResponse(content, total, limit, offset);
     }
 
     @Cacheable(key = "'todos_user_' + #userName + '_limit_' + #limit + '_offset_' + #offset")
     @Transactional(readOnly = true)
-    public List<TodoDto> getTodoByUserName(String userName, int limit, int offset) {
-        return repository
-                .findTodosByUserName(userName,limit,offset)
+    public PageResponse<TodoDto> getTodoByUserName(String userName, int limit, int offset) {
+        List<TodoDto> content = repository
+                .findTodosByUserName(userName, limit, offset)
                 .stream()
                 .map(mapper::toDto)
                 .toList();
+
+        int total = repository.countTodosByUserName(userName);
+
+        return createPageResponse(content, total, limit, offset);
     }
 
     @Caching(evict = {
@@ -108,5 +117,23 @@ public class TodoService {
     public void delete(Long id) {
         repository.deleteTodoById(id);
         todoDeletedCounter.increment();
+    }
+
+    private <T> PageResponse<T> createPageResponse(List<T> content, int total, int limit, int offset) {
+        int currentPage = offset / limit;
+        int totalPages = (int) Math.ceil((double) total / limit);
+        boolean hasNext = (offset + limit) < total;
+        boolean hasPrevious = offset > 0;
+
+        return PageResponse.<T>builder()
+                .content(content)
+                .total(total)
+                .limit(limit)
+                .offset(offset)
+                .hasNext(hasNext)
+                .hasPrevious(hasPrevious)
+                .currentPage(currentPage)
+                .totalPages(totalPages)
+                .build();
     }
 }
