@@ -22,6 +22,6 @@ public class CompletedTaskMetric {
     }
 
     public int getCompletedCountAllTasks() {
-        return taskRepository.completedCountAllTasks();
+        return taskRepository.countByCompletedTrue();
     }
 }

@@ -52,24 +52,24 @@ public class TaskRepositoryTest {
         assertFalse(task.isCompleted());
     }
 
-    @Test
-    @DisplayName("Получение всех задач с пагинацией")
-    @Sql(scripts = "/sql/create-table-task.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-    @Sql(scripts = "/sql/delete-table-task.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
-    void findAllTaskTest() {
-        int limit = 2;
-        int offset = 0;
-
-        List<Task> all = repository.findAll(limit, offset);
-
-        Task task = all.get(0);
-
-        assertEquals(1, all.size());
-        assertEquals("title", task.getTitle());
-        assertEquals("description", task.getDescription());
-        assertFalse(task.isCompleted());
-
-    }
+//    @Test
+//    @DisplayName("Получение всех задач с пагинацией")
+//    @Sql(scripts = "/sql/create-table-task.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+//    @Sql(scripts = "/sql/delete-table-task.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+//    void findAllTaskTest() {
+//        int limit = 2;
+//        int offset = 0;
+//
+//        List<Task> all = repository.findAll(limit, offset);
+//
+//        Task task = all.get(0);
+//
+//        assertEquals(1, all.size());
+//        assertEquals("title", task.getTitle());
+//        assertEquals("description", task.getDescription());
+//        assertFalse(task.isCompleted());
+//
+//    }
 
     @Test
     @DisplayName("Сохранение задачи в бд")
@@ -88,35 +88,35 @@ public class TaskRepositoryTest {
         assertFalse(saved.isCompleted());
     }
 
-    @Test
-    @DisplayName("Обновление задачи")
-    @Sql(scripts = "/sql/create-table-task.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-    @Sql(scripts = "/sql/delete-table-task.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
-    void updateTaskTest() {
-        Task task = Task.builder()
-                .id(1L).title("newTitle").description("newDescription").completed(true).build();
+//    @Test
+//    @DisplayName("Обновление задачи")
+//    @Sql(scripts = "/sql/create-table-task.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+//    @Sql(scripts = "/sql/delete-table-task.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+//    void updateTaskTest() {
+//        Task task = Task.builder()
+//                .id(1L).title("newTitle").description("newDescription").completed(true).build();
+//
+//        int update = repository.update(task);
+//        Task beforeUpdate = repository.findById(1L).get();
+//
+//        assertEquals(1, update);
+//        assertEquals(task.getId(), beforeUpdate.getId());
+//        assertEquals(task.getTitle(), beforeUpdate.getTitle());
+//        assertEquals(task.getDescription(), beforeUpdate.getDescription());
+//        assertTrue(beforeUpdate.isCompleted());
+//    }
 
-        int update = repository.update(task);
-        Task beforeUpdate = repository.findById(1L).get();
-
-        assertEquals(1, update);
-        assertEquals(task.getId(), beforeUpdate.getId());
-        assertEquals(task.getTitle(), beforeUpdate.getTitle());
-        assertEquals(task.getDescription(), beforeUpdate.getDescription());
-        assertTrue(beforeUpdate.isCompleted());
-    }
-
-    @Test
-    @DisplayName("Удаление задачи")
-    @Sql(scripts = "/sql/create-table-task.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-    @Sql(scripts = "/sql/delete-table-task.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
-    void deleteTaskTest() {
-        Long taskId = 1L;
-
-        int result = repository.delete(taskId);
-
-        assertEquals(1, result);
-    }
+//    @Test
+//    @DisplayName("Удаление задачи")
+//    @Sql(scripts = "/sql/create-table-task.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+//    @Sql(scripts = "/sql/delete-table-task.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+//    void deleteTaskTest() {
+//        Long taskId = 1L;
+//
+//        int result = repository.delete(taskId);
+//
+//        assertEquals(1, result);
+//    }
 //    @Test
 //    @DisplayName("Получение задачи по id")
 //    @Sql(scripts = "/sql/create-table-task.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)

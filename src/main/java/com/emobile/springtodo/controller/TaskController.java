@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 @RequestMapping("/api/v1/tasks")
@@ -75,6 +76,6 @@ public interface TaskController {
             @ApiResponse(responseCode = "200", description = "Список задач получен",
                     content = @Content(schema = @Schema(implementation = PageResponse.class)))
     })
-    public PageResponse getAll(@RequestParam(defaultValue = "10") int limit,
-                               @RequestParam(defaultValue = "0") int offset);
+    public Page getAll(@RequestParam(defaultValue = "10") int limit,
+                       @RequestParam(defaultValue = "0") int offset);
 }
