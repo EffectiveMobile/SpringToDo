@@ -1,0 +1,17 @@
+version: '1'
+services:
+  master_postgres:
+    image: postgres:17
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=todo-application
+    ports:
+      - '5432:5432'
+
+  redis:
+    image: redis:7
+    container_name: redis-todo
+    ports:
+      - "6379:6379"
+    restart: always
