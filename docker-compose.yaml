@@ -1,7 +1,7 @@
 version: '1'
 services:
   master_postgres:
-    image: postgres:16
+    image: postgres:17
     environment:
       - POSTGRES_USER=user
       - POSTGRES_PASSWORD=password

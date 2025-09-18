@@ -6,6 +6,8 @@ spring:
     password: password
 
   jpa:
+    hibernate:
+      ddl-auto: validate
     show-sql: true
 
   data:
@@ -17,6 +19,11 @@ spring:
     cache-names: tasks
     redis:
       time-to-live: 600000
+
+  liquibase:
+    url: jdbc:postgresql://localhost:5432/todo-application
+    user: user
+    password: password
 
 logging:
   level:
