@@ -1,0 +1,30 @@
+stages:
+  - build
+  - test
+  - docker
+
+variables:
+  MAVEN_CLI_OPTS: "-B -V"
+  DOCKER_IMAGE: "your_dockerhub_username/spring-app:latest"
+
+build_and_test:
+  stage: build
+  image: maven:3.9.6-openjdk-17
+  script:
+    - mvn $MAVEN_CLI_OPTS clean install
+  only:
+    - merge_requests
+    - dev
+
+docker_build:
+  stage: docker
+  image: docker:24.0.2
+  services:
+    - docker:24.0.2-dind
+  before_script:
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+  script:
+    - docker build -t $DOCKER_IMAGE .
+    - docker push $DOCKER_IMAGE
+  only:
+    - master
