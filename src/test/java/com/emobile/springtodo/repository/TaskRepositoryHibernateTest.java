@@ -15,14 +15,16 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @Testcontainers
 @DisplayName("Тест репозитория")
-public class TaskRepositoryTest {
+public class TaskRepositoryHibernateTest {
 
     @Autowired
-    private TaskRepository repository;
+    private TaskRepositoryHibernate repository;
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16")
@@ -96,7 +98,7 @@ public class TaskRepositoryTest {
         Task task = Task.builder()
                 .id(1L).title("newTitle").description("newDescription").completed(true).build();
 
-        int update = repository.update(task);
+        Task update = repository.update(task);
         Task beforeUpdate = repository.findById(1L).get();
 
         assertEquals(1, update);
@@ -113,9 +115,9 @@ public class TaskRepositoryTest {
     void deleteTaskTest() {
         Long taskId = 1L;
 
-        int result = repository.delete(taskId);
+        repository.delete(taskId);
 
-        assertEquals(1, result);
+        verify(repository, times(1)).delete(taskId);
     }
 //    @Test
 //    @DisplayName("Получение задачи по id")

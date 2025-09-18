@@ -2,10 +2,12 @@ package com.emobile.springtodo.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "task")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,5 +29,6 @@ public class Task {
     private boolean completed;
 
     @Column(name = "created_at")
+    @CreationTimestamp
     private LocalDateTime completedAt;
 }

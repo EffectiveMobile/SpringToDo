@@ -5,7 +5,7 @@ import com.emobile.springtodo.dto.request.TaskUpdateRequest;
 import com.emobile.springtodo.dto.response.TaskResponse;
 import com.emobile.springtodo.entity.Task;
 import com.emobile.springtodo.mapper.TaskMapper;
-import com.emobile.springtodo.repository.TaskRepository;
+import com.emobile.springtodo.repository.TaskRepositoryHibernate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,7 +33,7 @@ public class TaskServiceTest {
     @InjectMocks
     private TaskService service;
     @Mock
-    private TaskRepository taskRepository;
+    private TaskRepositoryHibernate taskRepositoryHibernate;
     @Spy
     private TaskMapper mapper = Mappers.getMapper(TaskMapper.class);
 
@@ -51,7 +51,7 @@ public class TaskServiceTest {
 
         Task task = new Task(1L, "title", "description", false, now);
         when(mapper.toEntity(request)).thenReturn(task);
-        when(taskRepository.save(any(Task.class))).thenReturn(task);
+        when(taskRepositoryHibernate.save(any(Task.class))).thenReturn(task);
 
         TaskResponse response = service.createTask(request);
 
@@ -60,7 +60,7 @@ public class TaskServiceTest {
         assertEquals(response.getDescription(), task.getDescription());
         assertEquals(response.isCompleted(), task.isCompleted());
 
-        verify(taskRepository, times(1)).save(any(Task.class));
+        verify(taskRepositoryHibernate, times(1)).save(any(Task.class));
     }
 
     @Test
@@ -71,8 +71,8 @@ public class TaskServiceTest {
         Task updateTask = new Task(1L, "newTitle", "newDescription", true, now);
         TaskUpdateRequest request = TaskUpdateRequest.builder()
                 .title("newTitle").description("newDescription").completed(true).build();
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(actualTask));
-        when(taskRepository.save(any(Task.class))).thenReturn(updateTask);
+        when(taskRepositoryHibernate.findById(taskId)).thenReturn(Optional.of(actualTask));
+        when(taskRepositoryHibernate.save(any(Task.class))).thenReturn(updateTask);
 
         TaskResponse updated = service.update(taskId, request);
 
@@ -80,7 +80,7 @@ public class TaskServiceTest {
         assertEquals(updated.getDescription(), request.getDescription());
         assertTrue(updated.isCompleted());
         assertEquals(updated.getCompletedAt(), actualTask.getCompletedAt());
-        verify(taskRepository, times(1)).findById(taskId);
+        verify(taskRepositoryHibernate, times(1)).findById(taskId);
     }
 
     @Test
@@ -88,12 +88,12 @@ public class TaskServiceTest {
     void deleteTaskTest() {
         Long taskId = 1L;
         Task task = new Task(1L, "title", "description", false, now);
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepositoryHibernate.findById(taskId)).thenReturn(Optional.of(task));
 
         service.delete(taskId);
 
-        verify(taskRepository, times(1)).findById(taskId);
-        verify(taskRepository, times(1)).delete(taskId);
+        verify(taskRepositoryHibernate, times(1)).findById(taskId);
+        verify(taskRepositoryHibernate, times(1)).delete(taskId);
     }
 
     @Test
@@ -101,7 +101,7 @@ public class TaskServiceTest {
     void getTaskByIdTest() {
         Long taskId = 1L;
         Task task = new Task(1L, "title", "description", false, now);
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepositoryHibernate.findById(taskId)).thenReturn(Optional.of(task));
 
         TaskResponse result = service.getById(taskId);
 
@@ -110,7 +110,7 @@ public class TaskServiceTest {
         assertEquals(result.getDescription(), task.getDescription());
         assertEquals(result.isCompleted(), task.isCompleted());
         assertEquals(result.getCompletedAt(), task.getCompletedAt());
-        verify(taskRepository, times(1)).findById(taskId);
+        verify(taskRepositoryHibernate, times(1)).findById(taskId);
         verify(mapper, times(1)).toResponseDTO(task);
     }
 
@@ -123,8 +123,8 @@ public class TaskServiceTest {
         List<TaskResponse> responseList = List.of(response, response2);
         List<Task> taskList = List.of(new Task(1L, "title", "description", false, now),
                 new Task(1L, "newTitle", "newDescription", true, now));
-        when(taskRepository.findAll(limit, offset)).thenReturn(taskList);
-        when(taskRepository.countAllTasks()).thenReturn(2L);
+        when(taskRepositoryHibernate.findAll(limit, offset)).thenReturn(taskList);
+        when(taskRepositoryHibernate.countAllTasks()).thenReturn(2L);
 
         List<TaskResponse> all = service.getAll(limit, offset).getItems();
 

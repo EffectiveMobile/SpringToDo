@@ -1,6 +1,6 @@
 package com.emobile.springtodo.metrics;
 
-import com.emobile.springtodo.repository.TaskRepository;
+import com.emobile.springtodo.repository.TaskRepositoryHibernate;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class CompletedTaskMetric {
 
-    private final TaskRepository taskRepository;
+    private final TaskRepositoryHibernate taskRepositoryHibernate;
     private final MeterRegistry meterRegistry;
 
     @PostConstruct
@@ -22,6 +22,6 @@ public class CompletedTaskMetric {
     }
 
     public int getCompletedCountAllTasks() {
-        return taskRepository.completedCountAllTasks();
+        return taskRepositoryHibernate.completedCountAllTasks();
     }
 }

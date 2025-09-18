@@ -6,7 +6,7 @@ import com.emobile.springtodo.dto.request.TaskUpdateRequest;
 import com.emobile.springtodo.dto.response.PageResponse;
 import com.emobile.springtodo.dto.response.TaskResponse;
 import com.emobile.springtodo.entity.Task;
-import com.emobile.springtodo.repository.TaskRepository;
+import com.emobile.springtodo.repository.TaskRepositoryHibernate;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -47,7 +47,7 @@ class TasksControllerTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
     @Autowired
-    private TaskRepository taskRepository;
+    private TaskRepositoryHibernate taskRepositoryHibernate;
     @Autowired
     private ObjectMapper objectMapper;
     @Autowired
@@ -168,7 +168,7 @@ class TasksControllerTest {
         task.setTitle(title);
         task.setDescription(description);
         task.setCompleted(completed);
-        Task savedId = taskRepository.save(task);
+        Task savedId = taskRepositoryHibernate.save(task);
         task.setId(savedId.getId());
         return task;
     }
