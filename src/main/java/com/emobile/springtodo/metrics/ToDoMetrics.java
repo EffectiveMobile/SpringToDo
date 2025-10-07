@@ -27,7 +27,7 @@ public class ToDoMetrics {
                 .description("Number of pending ToDo tasks")
                 .register(meterRegistry);
 
-        Gauge.builder("todo.total.count", repository, ToDoRepository::countAll)
+        Gauge.builder("todo.total.count", repository, ToDoRepository::count)
                 .description("Total number of ToDo tasks")
                 .register(meterRegistry);
     }

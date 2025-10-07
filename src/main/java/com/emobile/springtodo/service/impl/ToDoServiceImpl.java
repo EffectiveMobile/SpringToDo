@@ -13,6 +13,8 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -45,10 +47,15 @@ public class ToDoServiceImpl implements ToDoService {
     @CachePut(value = "todos", key = "#result.id")
     @CacheEvict(value = "todosList", allEntries = true)
     public ToDoResponseDto update(ToDoRequestDto toDoRequestDto, UUID id) {
-        ToDo forUpdate = toDoMapper.fromRequestToEntity(toDoRequestDto);
-        ToDo updated = toDoRepository.update(forUpdate, id);
-        return toDoMapper.fromEntityToResponseDto(updated);
+        ToDo existing = toDoRepository.findById(id)
+                .orElseThrow(() -> new ToDoNotFoundException(id));
+        existing.setDescription(toDoRequestDto.description());
+        existing.setExpirationDate(toDoRequestDto.expirationDate());
+        existing.setDone(toDoRequestDto.done());
+        ToDo saved = toDoRepository.save(existing);
+        return toDoMapper.fromEntityToResponseDto(saved);
     }
+
 
     @Override
     @Caching(evict = {
@@ -56,7 +63,7 @@ public class ToDoServiceImpl implements ToDoService {
             @CacheEvict(value = "todosList", allEntries = true)
     })
     public DeleteResponseDto delete(UUID id) {
-        toDoRepository.delete(id);
+        toDoRepository.deleteById(id);
         return DeleteResponseDto.builder()
                 .message("ToDo has been deleted successfully")
                 .id(id)
@@ -64,13 +71,12 @@ public class ToDoServiceImpl implements ToDoService {
     }
 
     @Override
-    @Cacheable(value = "todosList", key = "'limit:' + #limit + ':offset:' + #offset")
     public List<ToDoResponseDto> findAll(int limit, int offset) {
-        List<ToDo> todos = toDoRepository.findAll(limit, offset);
-        List<ToDoResponseDto> list = todos.stream()
+        Pageable pageable = PageRequest.of(offset / limit, limit);
+        List<ToDo> todos = toDoRepository.findAllBy(pageable);
+        return todos.stream()
                 .map(toDoMapper::fromEntityToResponseDto)
                 .toList();
-        return list;
     }
 
 }

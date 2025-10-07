@@ -1,0 +1,34 @@
+### Создать новую ToDo
+POST http://localhost:8080/todos
+Content-Type: application/json
+
+{
+  "description": "Купить продукты",
+  "expirationDate": "2025-10-08T12:00:00",
+  "done": false
+}
+
+###
+
+### Получить ToDo по ID
+GET http://localhost:8080/todos/12d806a0-c9ab-484b-9c99-031f47ce988e
+
+###
+
+### Обновить ToDo
+PUT http://localhost:8080/todos/12d806a0-c9ab-484b-9c99-031f47ce988e
+Content-Type: application/json
+
+{
+  "description": "новое",
+  "expirationDate": "2025-10-09T12:00:00",
+  "done": true
+}
+
+###
+
+### Удалить ToDo
+DELETE http://localhost:8080/todos/ba1d6659-6f5b-4cec-b442-1d721a56503f
+
+### Получить все
+GET http://localhost:8080/todos?limit=10&offset=30
