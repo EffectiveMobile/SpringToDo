@@ -6,7 +6,8 @@ import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import com.emobile.springtodo.entity.ToDo;
 import com.emobile.springtodo.exception.ToDoNotFoundException;
 import com.emobile.springtodo.mapper.ToDoMapper;
-import com.emobile.springtodo.repository.ToDoRepository;
+import com.emobile.springtodo.repository.impl.HibernateToDoRepositoryImpl;
+import com.emobile.springtodo.repository.impl.JDBCToDoRepositoryImpl;
 import com.emobile.springtodo.service.ToDoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -21,7 +22,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class ToDoServiceImpl implements ToDoService {
-    private final ToDoRepository toDoRepository;
+    private final HibernateToDoRepositoryImpl toDoRepository;
     private final ToDoMapper toDoMapper;
 
     @Override

@@ -6,7 +6,7 @@ import com.emobile.springtodo.dto.response.ToDoResponseDto;
 import com.emobile.springtodo.entity.ToDo;
 import com.emobile.springtodo.exception.ToDoNotFoundException;
 import com.emobile.springtodo.mapper.ToDoMapper;
-import com.emobile.springtodo.repository.ToDoRepository;
+import com.emobile.springtodo.repository.impl.JDBCToDoRepositoryImpl;
 import com.emobile.springtodo.service.impl.ToDoServiceImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class ToDoServiceTest {
     private static final LocalDateTime FIXED_DATE = LocalDateTime.of(2026, 1, 1, 12, 0);
 
     @Mock
-    private ToDoRepository repository;
+    private JDBCToDoRepositoryImpl repository;
 
     @Mock
     private ToDoMapper mapper;

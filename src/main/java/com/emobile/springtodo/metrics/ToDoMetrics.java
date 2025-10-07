@@ -1,6 +1,6 @@
 package com.emobile.springtodo.metrics;
 
-import com.emobile.springtodo.repository.ToDoRepository;
+import com.emobile.springtodo.repository.impl.JDBCToDoRepositoryImpl;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ToDoMetrics {
 
-    private final ToDoRepository repository;
+    private final JDBCToDoRepositoryImpl repository;
     private final MeterRegistry meterRegistry;
 
     @PostConstruct
@@ -27,7 +27,7 @@ public class ToDoMetrics {
                 .description("Number of pending ToDo tasks")
                 .register(meterRegistry);
 
-        Gauge.builder("todo.total.count", repository, ToDoRepository::countAll)
+        Gauge.builder("todo.total.count", repository, JDBCToDoRepositoryImpl::countAll)
                 .description("Total number of ToDo tasks")
                 .register(meterRegistry);
     }

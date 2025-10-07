@@ -3,6 +3,7 @@ package com.emobile.springtodo.repository;
 import com.emobile.springtodo.entity.ToDo;
 import com.emobile.springtodo.exception.ToDoNotFoundException;
 import com.emobile.springtodo.mapper.JDBCToDoMapper;
+import com.emobile.springtodo.repository.impl.JDBCToDoRepositoryImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +27,7 @@ import static com.emobile.springtodo.util.TestDataFactory.*;
 
 //@DataJpaTest replace with @DataJdbcTest as our repo configure with jdbs language (not jpa spring repo)
 @DataJdbcTest
-@Import({ToDoRepository.class, JDBCToDoMapper.class})  // import our custom bean and its dependencies for creation
+@Import({JDBCToDoRepositoryImpl.class, JDBCToDoMapper.class})  // import our custom bean and its dependencies for creation
 @Testcontainers
 @DisplayName("Integration tests for ToDoRepository")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -40,7 +41,7 @@ class ToDoRepositoryIT {
             .withPassword("testpass");
 
     @Autowired
-    private ToDoRepository repository;
+    private JDBCToDoRepositoryImpl repository;
 
 
     @Test
