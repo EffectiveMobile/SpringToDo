@@ -1,0 +1,31 @@
+image: maven:3.9-eclipse-temurin-21
+
+stages:
+  - test
+  - publish
+
+variables:
+  DOCKER_IMAGE: $DOCKERHUB_USERNAME/spring-todo
+
+test-on-dev-mr:
+  stage: test
+  script:
+    - mvn verify -B
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+
+publish-on-master:
+  stage: publish
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_TOKEN
+  script:
+    - mvn clean package -DskipTests -B
+    - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker tag $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA $DOCKER_IMAGE:latest
+    - docker push $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_IMAGE:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
