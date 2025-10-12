@@ -25,4 +25,9 @@ public interface TodoRepository {
     void deleteTodoById(Long id);
 
     int updateStatus(String username, Status status, String todoTitle);
+
+    int countAllTodos();
+
+    int countTodosByUserName(String userName);
+
 }
