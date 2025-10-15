@@ -1,6 +1,6 @@
 package com.emobile.springtodo.controller;
 
-import com.emobile.springtodo.controller.openApi.AuthApi;
+import com.emobile.springtodo.controller.openapi.AuthApi;
 import com.emobile.springtodo.dto.AuthRequest;
 import com.emobile.springtodo.dto.AuthResponse;
 import com.emobile.springtodo.dto.UserDto;

@@ -69,12 +69,13 @@ public class UserService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .roles(roles)
                 .build();
-        repository.save(user).orElseThrow(()->new UserIsPresentException(request.getUsername()));
+
+        User savedUser = repository.save(user).orElseThrow(()->new UserIsPresentException(request.getUsername()));
 
         userRegisteredCounter.increment();
         totalUsers.incrementAndGet();
 
-        return userMapper.toDto(user);
+        return userMapper.toDto(savedUser);
     }
 
     @Cacheable(key = "'all_users'")

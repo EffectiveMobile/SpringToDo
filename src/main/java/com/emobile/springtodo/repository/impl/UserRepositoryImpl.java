@@ -30,15 +30,14 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> save(User user) {
         String sql = "INSERT INTO users (username, password) VALUES (?, ?) RETURNING *";
-        Optional<User> savedUser = jdbcTemplate.query(sql, mapper.userRowMapper,
-                        user.getUsername(), user.getPassword())
-                .stream()
-                .findFirst();
-        if (savedUser.isPresent()) {
-            addRoleToUser(savedUser.get().getId(), user.getRoles());
-            return savedUser;
-        }
-        return Optional.empty();
+        List<User> users = jdbcTemplate.query(sql, mapper.userRowMapper, user.getUsername(), user.getPassword());
+
+        return Optional.of(users)
+                .flatMap(list -> list.stream().findFirst())
+                .map(savedUser -> {
+                    addRoleToUser(savedUser.getId(), user.getRoles());
+                    return savedUser;
+                });
     }
 
     @Override

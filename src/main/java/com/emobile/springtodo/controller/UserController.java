@@ -1,6 +1,6 @@
 package com.emobile.springtodo.controller;
 
-import com.emobile.springtodo.controller.openApi.UserApi;
+import com.emobile.springtodo.controller.openapi.UserApi;
 import com.emobile.springtodo.model.User;
 import com.emobile.springtodo.service.UserService;
 import lombok.RequiredArgsConstructor;

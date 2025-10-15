@@ -1,6 +1,6 @@
 package com.emobile.springtodo.controller;
 
-import com.emobile.springtodo.controller.openApi.TodoApi;
+import com.emobile.springtodo.controller.openapi.TodoApi;
 import com.emobile.springtodo.dto.TodoCreateDto;
 import com.emobile.springtodo.dto.TodoDto;
 import com.emobile.springtodo.dto.PageResponse;

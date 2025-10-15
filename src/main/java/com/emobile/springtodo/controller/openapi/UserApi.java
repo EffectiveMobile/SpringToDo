@@ -1,4 +1,4 @@
-package com.emobile.springtodo.controller.openApi;
+package com.emobile.springtodo.controller.openapi;
 
 import com.emobile.springtodo.model.User;
 import io.swagger.v3.oas.annotations.Operation;
