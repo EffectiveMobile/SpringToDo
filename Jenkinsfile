@@ -50,14 +50,18 @@ pipeline {
             steps {
                 script {
                     echo "Testing Docker image"
-                    sh '''
-                        docker run -d --name test-container -p 8080:8080 ${DOCKER_IMAGE}:${env.BUILD_NUMBER}
-                        sleep 30
-                        # Базовая проверка здоровья приложения
-                        curl -f http://localhost:8080/actuator/health || exit 1
-                        docker stop test-container
-                        docker rm test-container
-                    '''
+                    try {
+                        sh '''
+                            docker run -d --name test-container -p 8080:8080 ${DOCKER_IMAGE}:${env.BUILD_NUMBER}
+                            sleep 30
+                            curl -f http://localhost:8080/actuator/health || exit 1
+                        '''
+                    } finally {
+                        sh '''
+                            docker stop test-container || true
+                            docker rm test-container || true
+                        '''
+                    }
                 }
             }
         }
@@ -69,14 +73,6 @@ pipeline {
             steps {
                 script {
                     echo "Pushing Docker image to Docker Hub"
-
-                    withCredentials([usernamePassword(
-                        credentialsId: env.DOCKER_CREDENTIALS,
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
-                    )]) {
-                        sh "echo ${DOCKER_PASSWORD} | docker login -u ${DOCKER_USERNAME} --password-stdin"
-                    }
 
                     docker.withRegistry('', env.DOCKER_CREDENTIALS) {
                         docker.image("${DOCKER_IMAGE}:${env.BUILD_NUMBER}").push()
@@ -90,6 +86,7 @@ pipeline {
     post {
         always {
             echo 'Pipeline completed'
+            sh 'docker stop test-container || true && docker rm test-container || true'
             cleanWs()
         }
         success {
