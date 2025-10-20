@@ -1,9 +1,6 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    kompose.cmd: kompose convert
-    kompose.version: 1.35.0 (HEAD)
   labels:
     io.kompose.service: redis
   name: redis
@@ -14,16 +11,20 @@ spec:
       io.kompose.service: redis
   template:
     metadata:
-      annotations:
-        kompose.cmd: kompose convert
-        kompose.version: 1.35.0 (HEAD)
       labels:
         io.kompose.service: redis
     spec:
       containers:
-        - image: redis:7
-          name: todo-redis
+        - name: todo-redis
+          image: redis:7
           ports:
             - containerPort: 6379
               protocol: TCP
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
       restartPolicy: Always

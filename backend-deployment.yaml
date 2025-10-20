@@ -1,9 +1,6 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    kompose.cmd: kompose convert
-    kompose.version: 1.35.0 (HEAD)
   labels:
     io.kompose.service: backend
   name: backend
@@ -14,9 +11,6 @@ spec:
       io.kompose.service: backend
   template:
     metadata:
-      annotations:
-        kompose.cmd: kompose convert
-        kompose.version: 1.35.0 (HEAD)
       labels:
         io.kompose.service: backend
     spec:
@@ -26,7 +20,8 @@ spec:
           imagePullPolicy: Never
           ports:
             - containerPort: 8080
-        - env:
+              protocol: TCP
+          env:
             - name: POSTGRES_DB_NAME
               value: tododb
             - name: POSTGRES_HOST
@@ -43,9 +38,11 @@ spec:
               value: "6379"
             - name: SPRING_PROFILES_ACTIVE
               value: docker
-          image: backend
-          name: backend
-          ports:
-            - containerPort: 8080
-              protocol: TCP
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
       restartPolicy: Always

@@ -1,9 +1,6 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    kompose.cmd: kompose convert
-    kompose.version: 1.35.0 (HEAD)
   labels:
     io.kompose.service: postgres
   name: postgres
@@ -16,28 +13,32 @@ spec:
     type: Recreate
   template:
     metadata:
-      annotations:
-        kompose.cmd: kompose convert
-        kompose.version: 1.35.0 (HEAD)
       labels:
         io.kompose.service: postgres
     spec:
       containers:
-        - env:
+        - name: todo-postgres
+          image: postgres:15
+          ports:
+            - containerPort: 5432
+              protocol: TCP
+          env:
             - name: POSTGRES_DB
               value: tododb
             - name: POSTGRES_PASSWORD
               value: postgres
             - name: POSTGRES_USER
               value: postgres
-          image: postgres:15
-          name: todo-postgres
-          ports:
-            - containerPort: 5432
-              protocol: TCP
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: db-data
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
       restartPolicy: Always
       volumes:
         - name: db-data
